@@ -1,19 +1,42 @@
-# Motor de gestión · v1.0.0
+# Vectura
 
-Biblioteca Rust para simular recursos, producción y redes con pasos fijos. El núcleo usa solo la biblioteca estándar. Los mundos dinámicos se definen en Rust. El juego aporta las reglas, el almacenamiento de ficheros y la presentación.
+**Motor de logística y gestión de recursos en Rust para juegos de simulación.**
 
-Para empezar, consulta el [contrato de integración y la migración desde la 0.8](docs/contrato-1.0.md). Los ejemplos están verificados en la imagen oficial de Rust 1.98.1. La primera descarga de la imagen necesita conexión. Las demos de `./mundo` se ejecutan sin red.
+¿Qué le pasa a una fábrica si se corta la electricidad a mitad de una fundición? ¿Cuánta agua llega a un huerto si falla la tubería principal? Vectura simula la producción y el reparto de recursos paso a paso. Puedes consultar qué consumió cada proceso, por qué se detuvo y cómo cambió el resultado al tomar otra decisión.
 
-## Dos economías en Rust
+El núcleo usa solo la biblioteca estándar de Rust. El juego define los edificios, las recetas, las reglas y las conexiones. Vectura resuelve las demandas, conserva el progreso y permite guardar y reproducir una partida.
 
-Desde esta carpeta, con Docker activo, prueba una fábrica durante un apagón y una huerta durante un corte de riego.
+[Descargar la versión 1.0.0](https://github.com/Zetesis-Labs/vectura/releases/tag/v1.0.0) · [Integrar en un juego](docs/contrato-1.0.md) · [Ver las definiciones Rust](examples/economias/mod.rs) · [Consultar el rendimiento](docs/economias.md)
+
+## Probar dos economías
+
+Con Git y Docker activos, ejecuta la demo desde una copia del repositorio.
 
 ```sh
+git clone https://github.com/Zetesis-Labs/vectura.git
+cd vectura
 ./mundo --economias
-./mundo --medir-economias
 ```
 
-En doce segundos la fábrica produce seis piezas y la huerta factura 25 monedas. Ambos mundos se guardan y recuperan en el segundo 4. La demo compara el estado final y todos los eventos con la ejecución seguida. Consulta las [definiciones](examples/economias/mod.rs) y los [balances y mediciones](docs/economias.md).
+La primera descarga de la imagen oficial de Rust 1.98.1 necesita conexión. Las demos de `./mundo` se ejecutan sin red.
+
+| Mundo | Incidencia | Resultado tras 12 segundos |
+|---|---|---|
+| Mina → horno → taller | Apagón durante un lote | 6 piezas con 30 J y 16 L de agua |
+| Huerto → envasadora → puesto | Desvío del riego y caída de presión | 6 cajas vendidas por 25 monedas |
+
+La demo interrumpe cada partida en el segundo 4. Al recuperarla, compara el estado final y los 36 eventos con la ejecución seguida. Para medir construcción, tiempo por paso y memoria con 300 y 10 002 instancias, ejecuta `./mundo --medir-economias`.
+
+## Integrar Vectura
+
+La versión 1.0 conserva el nombre de paquete `motor-gestion`. Puedes fijar la etiqueta en el `Cargo.toml` de tu juego.
+
+```toml
+[dependencies]
+motor-gestion = { git = "https://github.com/Zetesis-Labs/vectura.git", tag = "v1.0.0" }
+```
+
+En Rust se importa como `motor_gestion`. La [guía de entidades](docs/entidades.md) explica cómo construir una fábrica. Para usar la biblioteca desde una ruta local, consulta el [contrato de integración](docs/contrato-1.0.md).
 
 ## Guardar y reproducir una partida
 
