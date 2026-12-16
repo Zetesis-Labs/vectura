@@ -194,3 +194,7 @@ En la [medición de la v0.1 en Linux ARM64](docs/medidas-linux-arm64.csv), las m
 ## Alcance
 
 Las definiciones permiten combinar operaciones existentes. Para incorporar un modelo físico nuevo o una función personalizada de suministro sigue haciendo falta Rust. El juego se encarga de guardar los bytes en disco y de la interfaz gráfica.
+
+## Licencia
+
+Vectura se distribuye bajo la [licencia MIT](LICENSE).
