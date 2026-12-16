@@ -1,0 +1,44 @@
+amends "../escenarios/tipos.pkl"
+
+nombre = "cultivos"
+hasta_s = 20
+recursos = new {
+  new RecursoAlmacen {
+    id = "agua"
+    unidad = "L"
+    almacen = new { inicial = 500000; capacidad = 500000 }
+    presion = new PresionMedida { medida_bar = 3 }
+    limite_s = 16000
+  }
+  new RecursoAlmacen {
+    id = "cosecha"
+    unidad = "kg"
+    almacen = new { inicial = 0; capacidad = 1000000 }
+  }
+}
+procesos = new {
+  for (n in IntSeq(1, 10000)) {
+    new Proceso {
+      id = "cultivo-\(n)"
+      duracion_pasos = 1
+      repetir = true
+      cuando = "presion(\"agua\") > 0 && stock(\"agua\") >= 2"
+      entradas = new {
+        new EntradaLote { recurso = "agua"; unidad = "L"; lote = 2 }
+      }
+      salidas = new Listing<Salida> {
+        new Salida {
+          recurso = "cosecha"
+          unidad = "kg"
+          cantidad = 4
+          formula = "if presion(\"agua\") < 3 { base / 2 } else { base }"
+        }
+      }
+    }
+  }
+}
+ordenes = new {
+  new OrdenPresion { en_s = 5; recurso = "agua"; presion_bar = 2 }
+  new OrdenPresion { en_s = 10; recurso = "agua"; presion_bar = 0 }
+  new OrdenPresion { en_s = 15; recurso = "agua"; presion_bar = 3 }
+}

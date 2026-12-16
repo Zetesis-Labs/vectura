@@ -1,0 +1,27 @@
+amends "riego.pkl"
+
+nombre = "riego-simple"
+tramos {
+  [0] {
+    capacidad_s = 20
+    resistencia_mbar = if (module.recursos[0].modelo_red == "hidraulico") 40 else null
+  }
+  [1] { resistencia_mbar = if (module.recursos[0].modelo_red == "hidraulico") 25 else null }
+  [2] { resistencia_mbar = if (module.recursos[0].modelo_red == "hidraulico") 25 else null }
+}
+recursos {
+  [0] {
+    modelo_red = "simple"
+    presion = new PresionMedida { medida_bar = 4 }
+  }
+}
+procesos {
+  [0] { entradas { [0] { min_bar = 3 } } }
+  [1] { entradas { [0] { min_bar = 2 } } }
+}
+ordenes = new {
+  new OrdenPresion { en_s = 1; recurso = "agua"; presion_bar = 5 }
+  new OrdenTramo { en_s = 2; tramo = "rama-b"; activo = false }
+  new OrdenTramo { en_s = 3; tramo = "rama-b"; activo = true }
+  new OrdenPresion { en_s = 3; recurso = "agua"; presion_bar = 3 }
+}

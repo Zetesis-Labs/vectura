@@ -1,0 +1,125 @@
+/// Tipos compartidos del contrato JSON v1. El renderer omite propiedades sin valor.
+class Almacen {
+  inicial: Int(this >= 0)
+  capacidad: Int(this >= inicial)
+}
+
+open class Suministro {
+  tasa_s: Int(this >= 0)
+}
+
+class SuministroConUnidad extends Suministro {
+  unidad: String
+}
+
+class PresionMedida {
+  medida_bar: Int(this >= 0)
+}
+
+class PresionGarantia {
+  garantia_bar: Int(this >= 0)
+}
+
+open class Recurso {
+  id: String
+  unidad: String
+  nodo: String? = null
+  limite_s: Int(this >= 0)? = null
+  periodo_pasos: Int(this > 0)? = null
+  requiere: Listing<String>? = null
+  presion: (PresionMedida|PresionGarantia)? = null
+  modelo_red: String(this == "simple" || this == "hidraulico")? = null
+}
+
+class RecursoAlmacen extends Recurso {
+  almacen: Almacen
+}
+
+class RecursoSuministro extends Recurso {
+  suministro: Suministro
+}
+
+open class Entrada {
+  recurso: String
+  unidad: String
+  rutas: Listing<Listing<String>>? = null
+  min_bar: Int(this >= 0)? = null
+}
+
+class EntradaLote extends Entrada {
+  lote: Int(this > 0)
+}
+
+class EntradaFlujo extends Entrada {
+  flujo_s: Int(this > 0)
+}
+
+class Salida {
+  recurso: String
+  unidad: String
+  cantidad: Int(this > 0)
+  formula: String(this.length > 0)? = null
+}
+
+class Proceso {
+  id: String
+  nodo: String? = null
+  duracion_pasos: Int(this > 0)
+  entradas: Listing<Entrada>
+  salidas: Listing<Salida>? = null
+  repetir: Boolean = false
+  proporcional: Boolean = false
+  espera_pasos: Int(this >= 0) = 0
+  cuando: String(this.length > 0)? = null
+}
+
+open class Orden {
+  en_s: Int(this >= 0)
+}
+
+class OrdenTramo extends Orden {
+  tramo: String
+  activo: Boolean
+}
+
+class Nodo {
+  id: String
+  x: Int
+  y: Int
+}
+
+class Tramo {
+  id: String
+  desde: String
+  hasta: String
+  recurso: String
+  unidad: String
+  capacidad_s: Int(this > 0)
+  perdida_pb: Int(this >= 0) = 0
+  resistencia_mbar: Int(this >= 0)? = null
+  activo: Boolean = true
+}
+
+class OrdenSuministro extends Orden {
+  recurso: String
+  suministro: SuministroConUnidad
+}
+
+class OrdenPresion extends Orden {
+  recurso: String
+  presion_bar: Int(this >= 0)
+}
+
+version: Int(this == 1) = 1
+nombre: String = ""
+paso_s: Int(this > 0) = 1
+hasta_s: Int(this > 0) = 10
+recursos: Listing<Recurso> = new {}
+nodos: Listing<Nodo>? = null
+tramos: Listing<Tramo>? = null
+procesos: Listing<Proceso> = new {}
+ordenes: Listing<Orden> = new {}
+
+output {
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

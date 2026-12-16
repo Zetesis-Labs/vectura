@@ -1,0 +1,6 @@
+amends "invernadero.pkl"
+
+nombre = "invernadero-mejorado"
+recursos {
+  [1] { almacen { inicial = 1 } }
+}

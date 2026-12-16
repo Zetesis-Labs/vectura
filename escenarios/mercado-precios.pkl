@@ -1,0 +1,10 @@
+amends "mercado-escaso.pkl"
+
+nombre = "mercado-precios"
+procesos {
+  [3] {
+    salidas {
+      [0] { formula = "if stock(\"fruta\") < 10 { base * 2 } else { base }" }
+    }
+  }
+}

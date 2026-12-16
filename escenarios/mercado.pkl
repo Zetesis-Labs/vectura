@@ -1,0 +1,48 @@
+amends "tipos.pkl"
+
+nombre = "mercado"
+hasta_s = 3
+recursos = new {
+  new RecursoAlmacen {
+    id = "fruta"
+    unidad = "caja"
+    almacen = new { inicial = 12; capacidad = 20 }
+  }
+  new RecursoAlmacen {
+    id = "caja"
+    unidad = "moneda"
+    almacen = new { inicial = 0; capacidad = 100 }
+  }
+  new RecursoSuministro {
+    id = "transporte"
+    unidad = "porte"
+    suministro = new { tasa_s = 3 }
+  }
+}
+procesos = new {
+  for (n in List(1, 2, 3)) {
+    new Proceso {
+      id = "reposicion-\(n)"
+      duracion_pasos = 1
+      entradas = new {
+        new EntradaFlujo { recurso = "transporte"; unidad = "porte"; flujo_s = 1 }
+      }
+      salidas = new Listing<Salida> {
+        new Salida { recurso = "fruta"; unidad = "caja"; cantidad = 1 }
+      }
+      repetir = true
+    }
+  }
+  new Proceso {
+    id = "venta"
+    duracion_pasos = 1
+    entradas = new {
+      new EntradaLote { recurso = "fruta"; unidad = "caja"; lote = 5 }
+    }
+    salidas = new Listing<Salida> {
+      new Salida { recurso = "caja"; unidad = "moneda"; cantidad = 5 }
+    }
+    repetir = true
+  }
+}
+ordenes = new {}

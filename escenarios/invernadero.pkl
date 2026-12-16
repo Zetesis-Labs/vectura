@@ -1,0 +1,46 @@
+amends "tipos.pkl"
+
+nombre = "invernadero"
+hasta_s = 4
+recursos = new {
+  new RecursoAlmacen {
+    id = "agua"
+    unidad = "L"
+    almacen = new { inicial = 20; capacidad = 20 }
+    presion = new PresionMedida { medida_bar = 3 }
+  }
+  new RecursoAlmacen {
+    id = "mejora"
+    unidad = "unidad"
+    almacen = new { inicial = 0; capacidad = 1 }
+  }
+  new RecursoAlmacen {
+    id = "cosecha"
+    unidad = "kg"
+    almacen = new { inicial = 0; capacidad = 20 }
+  }
+}
+procesos = new {
+  new Proceso {
+    id = "cultivar"
+    duracion_pasos = 1
+    entradas = new {
+      new EntradaLote { recurso = "agua"; unidad = "L"; lote = 2 }
+    }
+    salidas = new Listing<Salida> {
+      new Salida {
+        recurso = "cosecha"
+        unidad = "kg"
+        cantidad = 4
+        formula = "(if presion(\"agua\") < 3 { base / 2 } else { base }) + (if stock(\"mejora\") > 0 { 1 } else { 0 })"
+      }
+    }
+    repetir = true
+    cuando = "presion(\"agua\") > 0"
+  }
+}
+ordenes = new {
+  new OrdenPresion { en_s = 1; recurso = "agua"; presion_bar = 2 }
+  new OrdenPresion { en_s = 2; recurso = "agua"; presion_bar = 0 }
+  new OrdenPresion { en_s = 3; recurso = "agua"; presion_bar = 3 }
+}

@@ -1,0 +1,9 @@
+amends "horno.pkl"
+
+ordenes = new {
+  new OrdenSuministro {
+    en_s = 4
+    recurso = "electricidad"
+    suministro = new { tasa_s = 0; unidad = "J" }
+  }
+}

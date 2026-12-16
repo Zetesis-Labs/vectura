@@ -1,0 +1,33 @@
+#!/bin/sh
+# Regenerate or check every scenario without overwriting a file on validation failure.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$root/escenarios"
+case "$#:${1-}" in
+  0:|1:--check) ;;
+  *) echo "Uso: ./exportar [--check]" >&2; exit 2 ;;
+esac
+pkl=${PKL:-pkl}
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/*.json; rmdir "$tmp"' EXIT
+for source in *.pkl; do
+  [ "$source" = tipos.pkl ] && continue
+  file=${source%.pkl}.json
+  "$pkl" eval --no-project --root-dir "$PWD" --allowed-modules 'pkl:,file:' \
+    --allowed-resources '^$' -f json "$source" > "$tmp/$file"
+  "$root/sim" validar "$tmp/$file" >/dev/null
+  if [ "${1-}" = --check ]; then
+    diff -u "$file" "$tmp/$file"
+  fi
+  echo "$source → $file"
+done
+if [ "$#" -eq 1 ]; then
+  for file in *.json; do
+    if [ ! -f "$tmp/$file" ]; then
+      echo "JSON sin fuente de escenario Pkl, revisa $file" >&2
+      exit 1
+    fi
+  done
+else
+  for file in "$tmp"/*.json; do mv "$file" .; done
+fi

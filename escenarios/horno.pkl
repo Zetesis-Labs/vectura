@@ -1,0 +1,30 @@
+amends "tipos.pkl"
+
+nombre = "horno"
+hasta_s = 10
+recursos = new {
+  new RecursoAlmacen {
+    id = "agua"
+    unidad = "L"
+    almacen = new { inicial = 100; capacidad = 100 }
+    presion = new PresionMedida { medida_bar = 3 }
+    limite_s = 2
+  }
+  new RecursoSuministro {
+    id = "electricidad"
+    unidad = "J"
+    suministro = new { tasa_s = 180 }
+    periodo_pasos = 10
+  }
+}
+procesos = new {
+  new Proceso {
+    id = "horno"
+    duracion_pasos = 10
+    entradas = new {
+      new EntradaFlujo { recurso = "agua"; unidad = "L"; flujo_s = 2; min_bar = 3 }
+      new EntradaFlujo { recurso = "electricidad"; unidad = "J"; flujo_s = 180 }
+    }
+  }
+}
+ordenes = new {}

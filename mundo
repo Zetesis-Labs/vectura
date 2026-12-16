@@ -1,0 +1,24 @@
+#!/bin/sh
+# Compile the Rust world with no package registry or external definition files.
+set -eu
+cd "$(dirname "$0")"
+case "$#:${1-}" in
+  0:) demo=fabrica ;;
+  1:--medir) demo=measure_world ;;
+  1:--relevo) demo=relevo ;;
+  1:--medir-ediciones) demo=measure_edits ;;
+  1:--partida) demo=partida ;;
+  1:--medir-partidas) demo=measure_save ;;
+  1:--economias) demo=dos_economias ;;
+  1:--medir-economias) demo=measure_economies ;;
+  *) echo "Uso: ./mundo [--medir|--relevo|--medir-ediciones|--partida|--medir-partidas|--economias|--medir-economias]" >&2; exit 2 ;;
+esac
+exec docker run --rm --network none -v "$PWD:/work:ro" -w /work rust:1.98.1-bookworm sh -ec '
+  rustc --edition 2024 -O -F unsafe_code --crate-type rlib --crate-name motor_gestion src/lib.rs --out-dir /tmp
+  rustc --edition 2024 -O -F unsafe_code --extern motor_gestion=/tmp/libmotor_gestion.rlib "examples/$1.rs" -o /tmp/mundo
+  if [ "$1" = partida ]; then
+    /tmp/mundo guardar /tmp/partida.mg
+    exec /tmp/mundo reproducir /tmp/partida.mg
+  fi
+  exec /tmp/mundo
+' sh "$demo"

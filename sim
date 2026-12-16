@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# The build context excludes definitions. Leave stdin for incoming JSON.
+image=$(docker build -q "$root" </dev/null)
+case "${1-}" in
+  nativo)
+    if [ "$#" -lt 2 ] || [ ! -f "$2" ]; then
+      echo "Uso: ./sim nativo programa.bin [--resumen|--medir]" >&2
+      exit 2
+    fi
+    binary=$2
+    shift 2
+    exec docker run -i --rm --network none --entrypoint sh "$image" -ec '
+      cat > /tmp/escenario
+      chmod +x /tmp/escenario
+      exec /tmp/escenario "$@"
+    ' sh "$@" < "$binary"
+    ;;
+  validar|ejecutar)
+    if [ "$#" -ge 2 ] && [ "$2" != "-" ]; then
+      if [ ! -f "$2" ] || [ ! -r "$2" ]; then
+        printf '%s\n' '{"codigo":"io","ruta":"$","error":"no se puede leer el fichero de definición"}' >&2
+        exit 2
+      fi
+      command_name=$1
+      file=$2
+      shift 2
+      exec docker run -i --rm --network none "$image" "$command_name" - "$@" < "$file"
+    fi
+    ;;
+esac
+exec docker run -i --rm --network none "$image" "$@"

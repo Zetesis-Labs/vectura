@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "nombre": "mercado",
+  "paso_s": 1,
+  "hasta_s": 3,
+  "recursos": [
+    {
+      "id": "fruta",
+      "unidad": "caja",
+      "almacen": {
+        "inicial": 12,
+        "capacidad": 20
+      }
+    },
+    {
+      "id": "caja",
+      "unidad": "moneda",
+      "almacen": {
+        "inicial": 0,
+        "capacidad": 100
+      }
+    },
+    {
+      "id": "transporte",
+      "unidad": "porte",
+      "suministro": {
+        "tasa_s": 3
+      }
+    }
+  ],
+  "procesos": [
+    {
+      "id": "reposicion-1",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "transporte",
+          "unidad": "porte",
+          "flujo_s": 1
+        }
+      ],
+      "salidas": [
+        {
+          "recurso": "fruta",
+          "unidad": "caja",
+          "cantidad": 1
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    },
+    {
+      "id": "reposicion-2",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "transporte",
+          "unidad": "porte",
+          "flujo_s": 1
+        }
+      ],
+      "salidas": [
+        {
+          "recurso": "fruta",
+          "unidad": "caja",
+          "cantidad": 1
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    },
+    {
+      "id": "reposicion-3",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "transporte",
+          "unidad": "porte",
+          "flujo_s": 1
+        }
+      ],
+      "salidas": [
+        {
+          "recurso": "fruta",
+          "unidad": "caja",
+          "cantidad": 1
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    },
+    {
+      "id": "venta",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "fruta",
+          "unidad": "caja",
+          "lote": 5
+        }
+      ],
+      "salidas": [
+        {
+          "recurso": "caja",
+          "unidad": "moneda",
+          "cantidad": 5
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    }
+  ],
+  "ordenes": [
+    {
+      "en_s": 1,
+      "recurso": "transporte",
+      "suministro": {
+        "tasa_s": 1,
+        "unidad": "porte"
+      }
+    }
+  ]
+}

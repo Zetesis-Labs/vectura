@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "nombre": "riego-reserva",
+  "paso_s": 1,
+  "hasta_s": 4,
+  "recursos": [
+    {
+      "id": "agua",
+      "unidad": "L",
+      "nodo": "origen",
+      "almacen": {
+        "inicial": 100,
+        "capacidad": 100
+      }
+    },
+    {
+      "id": "red",
+      "unidad": "J",
+      "nodo": "origen",
+      "suministro": {
+        "tasa_s": 6
+      }
+    }
+  ],
+  "nodos": [
+    {
+      "id": "origen",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "union",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "a",
+      "x": 2,
+      "y": -1
+    },
+    {
+      "id": "b",
+      "x": 2,
+      "y": 1
+    }
+  ],
+  "tramos": [
+    {
+      "id": "troncal",
+      "desde": "origen",
+      "hasta": "union",
+      "recurso": "agua",
+      "unidad": "L",
+      "capacidad_s": 10,
+      "perdida_pb": 1000,
+      "activo": true
+    },
+    {
+      "id": "rama-a",
+      "desde": "union",
+      "hasta": "a",
+      "recurso": "agua",
+      "unidad": "L",
+      "capacidad_s": 10,
+      "perdida_pb": 0,
+      "activo": true
+    },
+    {
+      "id": "rama-b",
+      "desde": "union",
+      "hasta": "b",
+      "recurso": "agua",
+      "unidad": "L",
+      "capacidad_s": 10,
+      "perdida_pb": 0,
+      "activo": true
+    },
+    {
+      "id": "cable-a",
+      "desde": "origen",
+      "hasta": "a",
+      "recurso": "red",
+      "unidad": "J",
+      "capacidad_s": 3,
+      "perdida_pb": 0,
+      "activo": true
+    },
+    {
+      "id": "cable-b",
+      "desde": "origen",
+      "hasta": "b",
+      "recurso": "red",
+      "unidad": "J",
+      "capacidad_s": 3,
+      "perdida_pb": 0,
+      "activo": true
+    },
+    {
+      "id": "reserva",
+      "desde": "union",
+      "hasta": "b",
+      "recurso": "agua",
+      "unidad": "L",
+      "capacidad_s": 10,
+      "perdida_pb": 0,
+      "activo": true
+    }
+  ],
+  "procesos": [
+    {
+      "id": "A",
+      "nodo": "a",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "agua",
+          "unidad": "L",
+          "rutas": [
+            [
+              "troncal",
+              "rama-a"
+            ]
+          ],
+          "flujo_s": 8
+        },
+        {
+          "recurso": "red",
+          "unidad": "J",
+          "rutas": [
+            [
+              "cable-a"
+            ]
+          ],
+          "flujo_s": 3
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    },
+    {
+      "id": "B",
+      "nodo": "b",
+      "duracion_pasos": 1,
+      "entradas": [
+        {
+          "recurso": "agua",
+          "unidad": "L",
+          "rutas": [
+            [
+              "troncal",
+              "rama-b"
+            ],
+            [
+              "troncal",
+              "reserva"
+            ]
+          ],
+          "flujo_s": 8
+        },
+        {
+          "recurso": "red",
+          "unidad": "J",
+          "rutas": [
+            [
+              "cable-b"
+            ]
+          ],
+          "flujo_s": 3
+        }
+      ],
+      "repetir": true,
+      "proporcional": false,
+      "espera_pasos": 0
+    }
+  ],
+  "ordenes": [
+    {
+      "en_s": 0,
+      "tramo": "rama-b",
+      "activo": false
+    }
+  ]
+}

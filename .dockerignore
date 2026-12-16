@@ -1,0 +1,10 @@
+*
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
+!cli/
+cli/*
+!cli/Cargo.toml
+!cli/src/
+!cli/src/**

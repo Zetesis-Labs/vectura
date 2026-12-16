@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "nombre": "horno",
+  "paso_s": 1,
+  "hasta_s": 10,
+  "recursos": [
+    {
+      "id": "agua",
+      "unidad": "L",
+      "limite_s": 2,
+      "presion": {
+        "medida_bar": 3
+      },
+      "almacen": {
+        "inicial": 100,
+        "capacidad": 100
+      }
+    },
+    {
+      "id": "electricidad",
+      "unidad": "J",
+      "periodo_pasos": 10,
+      "suministro": {
+        "tasa_s": 180
+      }
+    }
+  ],
+  "procesos": [
+    {
+      "id": "horno",
+      "duracion_pasos": 10,
+      "entradas": [
+        {
+          "recurso": "agua",
+          "unidad": "L",
+          "min_bar": 3,
+          "flujo_s": 2
+        },
+        {
+          "recurso": "electricidad",
+          "unidad": "J",
+          "flujo_s": 180
+        }
+      ],
+      "repetir": false,
+      "proporcional": false,
+      "espera_pasos": 0
+    }
+  ],
+  "ordenes": [
+    {
+      "en_s": 4,
+      "recurso": "electricidad",
+      "suministro": {
+        "tasa_s": 0,
+        "unidad": "J"
+      }
+    }
+  ]
+}

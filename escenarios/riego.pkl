@@ -1,0 +1,81 @@
+amends "tipos.pkl"
+
+nombre = "riego"
+hasta_s = 4
+nodos = new Listing<Nodo> {
+  new Nodo { id = "origen"; x = 0; y = 0 }
+  new Nodo { id = "union"; x = 2; y = 0 }
+  new Nodo { id = "a"; x = 2; y = -1 }
+  new Nodo { id = "b"; x = 2; y = 1 }
+}
+tramos = new Listing<Tramo> {
+  new Tramo {
+    id = "troncal"
+    desde = "origen"
+    hasta = "union"
+    recurso = "agua"
+    unidad = "L"
+    capacidad_s = 10
+    perdida_pb = 1000
+  }
+  new Tramo { id = "rama-a"; desde = "union"; hasta = "a"; recurso = "agua"; unidad = "L"; capacidad_s = 10 }
+  new Tramo { id = "rama-b"; desde = "union"; hasta = "b"; recurso = "agua"; unidad = "L"; capacidad_s = 10 }
+  new Tramo { id = "cable-a"; desde = "origen"; hasta = "a"; recurso = "red"; unidad = "J"; capacidad_s = 3 }
+  new Tramo { id = "cable-b"; desde = "origen"; hasta = "b"; recurso = "red"; unidad = "J"; capacidad_s = 3 }
+}
+recursos = new {
+  new RecursoAlmacen {
+    id = "agua"
+    unidad = "L"
+    nodo = "origen"
+    almacen = new { inicial = 100; capacidad = 100 }
+  }
+  new RecursoSuministro {
+    id = "red"
+    unidad = "J"
+    nodo = "origen"
+    suministro = new { tasa_s = 6 }
+  }
+}
+procesos = new {
+  new Proceso {
+    id = "A"
+    nodo = "a"
+    duracion_pasos = 1
+    repetir = true
+    entradas = new {
+      new EntradaFlujo {
+        recurso = "agua"
+        unidad = "L"
+        flujo_s = 8
+        rutas = new Listing<Listing<String>> { new Listing<String> { "troncal"; "rama-a" } }
+      }
+      new EntradaFlujo {
+        recurso = "red"
+        unidad = "J"
+        flujo_s = 3
+        rutas = new Listing<Listing<String>> { new Listing<String> { "cable-a" } }
+      }
+    }
+  }
+  new Proceso {
+    id = "B"
+    nodo = "b"
+    duracion_pasos = 1
+    repetir = true
+    entradas = new {
+      new EntradaFlujo {
+        recurso = "agua"
+        unidad = "L"
+        flujo_s = 8
+        rutas = new Listing<Listing<String>> { new Listing<String> { "troncal"; "rama-b" } }
+      }
+      new EntradaFlujo {
+        recurso = "red"
+        unidad = "J"
+        flujo_s = 3
+        rutas = new Listing<Listing<String>> { new Listing<String> { "cable-b" } }
+      }
+    }
+  }
+}

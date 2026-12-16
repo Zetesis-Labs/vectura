@@ -1,0 +1,6 @@
+amends "riego-simple.pkl"
+
+nombre = "riego-presion"
+recursos {
+  [0] { modelo_red = "hidraulico" }
+}

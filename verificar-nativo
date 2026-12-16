@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/*.bin "$tmp"/*.out "$tmp"/*.json; rmdir "$tmp"' EXIT
+
+# Keep an independent check for every arithmetic and boolean operator, including
+# a division by zero that must remain unevaluated in a short-circuited branch.
+cat > "$tmp/operadores.json" <<'JSON'
+{
+  "version":1,"nombre":"operadores","paso_s":1,"hasta_s":4,
+  "recursos":[{"id":"saldo","unidad":"u","almacen":{"inicial":0,"capacidad":100}}],
+  "procesos":[{
+    "id":"p","duracion_pasos":1,"repetir":true,"entradas":[],
+    "cuando":"!false && ((tiempo_s >= 1 || tiempo_s == 0) && tiempo_s <= 3) && (true || 1 / 0 == 0)",
+    "salidas":[{"recurso":"saldo","unidad":"u","cantidad":5,
+      "formula":"if tiempo_s % 2 != 0 { base * 2 - 1 } else { (base + 1) / 2 }"}]
+  }],"ordenes":[]
+}
+JSON
+# Combine a native predicate on the source measurement with pressure at delivery.
+sed 's/"id": "B",/"id": "B","cuando": "presion(\\"agua\\") >= 4",/' escenarios/riego-presion.json > "$tmp/presion-regla.json"
+for file in "$tmp/presion-regla.json" escenarios/riego-simple.json escenarios/riego-presion.json escenarios/riego.json escenarios/riego-cortes.json escenarios/riego-reserva.json escenarios/mercado-precios.json escenarios/invernadero.json escenarios/invernadero-mejorado.json "$tmp/operadores.json"; do
+  name=$(basename "$file" .json)
+  ./postbuild "$file" "$tmp/$name.bin"
+  for mode in "" "--resumen"; do
+    ./sim ejecutar "$file" $mode > "$tmp/reference.out"
+    ./sim nativo "$tmp/$name.bin" $mode > "$tmp/native.out"
+    cmp "$tmp/reference.out" "$tmp/native.out"
+  done
+  if [ "$name" = presion-regla ]; then
+    grep -q '"saldos":{"agua":60}' "$tmp/native.out"
+  fi
+  echo "$name OK"
+done
+grep -q '"saldos":{"saldo":24}' "$tmp/native.out"
+sed 's/base \* 2 - 1/base \/ 0/' "$tmp/operadores.json" > "$tmp/error.json"
+./postbuild "$tmp/error.json" "$tmp/error.bin"
+if ./sim ejecutar "$tmp/error.json" 2> "$tmp/reference.out"; then exit 1; fi
+if ./sim nativo "$tmp/error.bin" 2> "$tmp/native.out"; then exit 1; fi
+cmp "$tmp/reference.out" "$tmp/native.out"
+grep -q '"codigo":"rule_evaluation"' "$tmp/native.out"
+grep -q '"tiempo":1' "$tmp/native.out"
+echo "error aritmético OK"

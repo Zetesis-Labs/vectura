@@ -1,0 +1,9 @@
+amends "mercado.pkl"
+
+ordenes = new {
+  new OrdenSuministro {
+    en_s = 1
+    recurso = "transporte"
+    suministro = new { tasa_s = 1; unidad = "porte" }
+  }
+}

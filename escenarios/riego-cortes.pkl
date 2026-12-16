@@ -1,0 +1,17 @@
+amends "riego.pkl"
+
+nombre = "riego-cortes"
+ordenes = new {
+  new OrdenTramo { en_s = 1; tramo = "rama-b"; activo = false }
+  new OrdenTramo { en_s = 2; tramo = "rama-b"; activo = true }
+  new OrdenSuministro {
+    en_s = 2
+    recurso = "red"
+    suministro = new { tasa_s = 0; unidad = "J" }
+  }
+  new OrdenSuministro {
+    en_s = 3
+    recurso = "red"
+    suministro = new { tasa_s = 6; unidad = "J" }
+  }
+}

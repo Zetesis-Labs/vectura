@@ -1,0 +1,21 @@
+amends "riego.pkl"
+
+nombre = "riego-reserva"
+tramos {
+  new Tramo { id = "reserva"; desde = "union"; hasta = "b"; recurso = "agua"; unidad = "L"; capacidad_s = 10 }
+}
+procesos {
+  [1] {
+    entradas {
+      [0] {
+        rutas = new Listing<Listing<String>> {
+          new Listing<String> { "troncal"; "rama-b" }
+          new Listing<String> { "troncal"; "reserva" }
+        }
+      }
+    }
+  }
+}
+ordenes = new {
+  new OrdenTramo { en_s = 0; tramo = "rama-b"; activo = false }
+}

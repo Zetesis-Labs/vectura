@@ -1,0 +1,26 @@
+#!/bin/sh
+# Link a scenario and its pure functions against the already compiled CLI and core.
+set -eu
+if [ "$#" -ne 2 ] || [ ! -f "$1" ]; then
+  echo "Uso: ./postbuild escenario.json salida.bin" >&2
+  exit 2
+fi
+if [ -e "$2" ] || [ -L "$2" ]; then
+  echo "Elige un nombre de fichero nuevo para la salida" >&2
+  exit 2
+fi
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+image=$(docker build -q "$root" </dev/null)
+tmp=$(mktemp "$2.XXXXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+docker run --rm -i --network none --entrypoint sh "$image" -ec '
+  cd /tmp
+  cat > scenario.json
+  motor-gestion generar scenario.json > generated.rs
+  rustc --edition 2024 -C opt-level=3 -C strip=symbols -L dependency=/opt/motor/deps \
+    --extern motor_gestion_cli=/opt/motor/libmotor_gestion_cli.rlib generated.rs -o program
+  cat program
+' < "$1" > "$tmp"
+chmod 755 "$tmp"
+# Publish only a complete binary, refusing to replace an existing destination.
+ln -- "$tmp" "$2"
